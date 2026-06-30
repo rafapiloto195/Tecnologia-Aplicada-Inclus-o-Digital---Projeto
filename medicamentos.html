@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medicamentos - Apoio ao Cuidador</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #0d6efd 0%, #0b5ed7 100%);
+            padding: 1rem 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .navbar-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            min-height: 60px;
+        }
+        
+        .navbar-brand {
+            color: white;
+            font-size: 1.4rem;
+            font-weight: 700;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+        
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            gap: 0;
+            align-items: center;
+            margin: 0;
+        }
+        
+        .nav-link {
+            color: white !important;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 12px 16px;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+        }
+        
+        .nav-link.active {
+            background: rgba(255,255,255,0.3);
+        }
+        
+        .nav-link:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-1px);
+        }
+        
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 8px;
+        }
+
+        .main-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 20px;
+        }
+        
+        .page-header {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+            border-left: 6px solid #198754;
+        }
+        
+        .page-title {
+            font-size: 1.8rem;
+            color: #1a1a1a;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+        
+        .page-text {
+            font-size: 1.1rem;
+            color: #555;
+        }
+
+        .form-section {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            margin-bottom: 2rem;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .form-label {
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: #333;
+        }
+        
+        .form-control {
+            padding: 0.9rem;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 3px rgba(13,110,253,0.1);
+        }
+        
+        .btn-save {
+            background: linear-gradient(135deg, #198754 0%, #157347 100%);
+            color: white;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+        
+        .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(25,135,84,0.4);
+        }
+
+        .meds-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .med-card {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            border-left: 4px solid #198754;
+        }
+        
+        .med-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 0.5rem;
+        }
+        
+        .med-dose {
+            font-size: 1.1rem;
+            color: #198754;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+        
+        .med-time {
+            color: #666;
+            margin-bottom: 0.5rem;
+        }
+        
+        .med-extra {
+            font-size: 0.95rem;
+            color: #555;
+            margin-bottom: 0.5rem;
+        }
+        
+        .med-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+        
+        .btn-small {
+            padding: 0.6rem 1rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            text-decoration: none;
+            text-align: center;
+            transition: all 0.3s ease;
+            flex: 1;
+            cursor: pointer;
+        }
+        
+        .btn-edit { background: #0d6efd; color: white; }
+        .btn-edit:hover { background: #0b5ed7; transform: translateY(-1px); }
+        .btn-delete { background: #dc3545; color: white; }
+        .btn-delete:hover { background: #c82333; transform: translateY(-1px); }
+
+        .today-section {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            border: 2px solid #28a745;
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .today-title {
+            font-size: 1.5rem;
+            color: #155724;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+        
+        .no-meds {
+            text-align: center;
+            color: #666;
+            font-style: italic;
+            padding: 1rem 0;
+        }
+
+        @media (max-width: 768px) {
+            .menu-toggle { display: block; }
+            .nav-menu {
+                position: fixed; top: 0; right: -100%; height: 100vh; width: 280px;
+                background: #0d6efd; flex-direction: column; padding-top: 80px;
+                transition: right 0.3s ease; gap: 0;
+            }
+            .nav-menu.active { right: 0; }
+            .form-row { grid-template-columns: 1fr; }
+            .main-container { padding: 0 15px; }
+            .navbar-container { padding: 0 15px; }
+        }
+
+        .accessibility-btn {
+            position: fixed; bottom: 20px; right: 20px;
+            background: #0d6efd; color: white; border: none;
+            border-radius: 50px; padding: 12px 20px; font-size: 1rem;
+            font-weight: 500; box-shadow: 0 4px 15px rgba(13,110,253,0.4);
+            cursor: pointer; z-index: 1000; transition: all 0.3s ease;
+        }
+        
+        .accessibility-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(13,110,253,0.5);
+        }
+    </style>
+</head>
+<body>
+
+<header class="navbar">
+    <div class="navbar-container">
+        <a href="index.html" class="navbar-brand">🏥 Apoio ao Cuidador</a>
+        <button class="menu-toggle" id="menuToggle">☰</button>
+        <ul class="nav-menu" id="navMenu">
+            <li><a href="index.html" class="nav-link">🏠 Início</a></li>
+            <li><a href="medicamentos.html" class="nav-link active">💊 Medicamentos</a></li>
+            <li><a href="registros.html" class="nav-link">📝 Registros diários</a></li>
+            <li><a href="agenda.html" class="nav-link">📅 Agenda & Serviços</a></li>
+            <li><a href="apoio.html" class="nav-link">❤️ Apoio ao cuidador</a></li>
+        </ul>
+    </div>
+</header>
+
+<main class="main-container">
+    
+    <section class="page-header">
+        <h1 class="page-title">💊 Controle de Medicamentos</h1>
+        <p class="page-text">
+            Cadastre medicamentos, horários e doses. Os dados ficam salvos apenas neste computador,
+            usando armazenamento local do navegador.
+        </p>
+    </section>
+
+    <!-- Formulário -->
+    <section class="form-section">
+        <form id="medForm">
+            <input type="hidden" id="medId">
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label" for="nome">Nome do medicamento *</label>
+                    <input type="text" id="nome" class="form-control" required placeholder="Ex: Losartana 50mg">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="dose">Dose</label>
+                    <input type="text" id="dose" class="form-control" placeholder="Ex: 1 comprimido">
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label" for="horarios">Horários (separados por vírgula) *</label>
+                    <input type="text" id="horarios" class="form-control" required placeholder="Ex: 08:00, 14:00, 20:00">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="medico">Médico responsável</label>
+                    <input type="text" id="medico" class="form-control" placeholder="Ex: Dr. João Silva">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="observacoes">Observações</label>
+                <textarea id="observacoes" class="form-control" rows="3"
+                          placeholder="Ex: Tomar com água, antes das refeições"></textarea>
+            </div>
+            
+            <button type="submit" class="btn-save" id="btnSalvar">💾 Salvar medicamento</button>
+        </form>
+    </section>
+
+    <!-- Medicamentos de hoje -->
+    <section class="today-section">
+        <h2 class="today-title">📅 Medicamentos para hoje</h2>
+        <div id="listaHoje" class="meds-grid"></div>
+        <p id="hojeVazio" class="no-meds" style="display:none;">
+            Nenhum medicamento pendente para hoje.
+        </p>
+    </section>
+
+    <!-- Todos os medicamentos -->
+    <section>
+        <h2 style="font-size:1.5rem;color:#333;margin-bottom:1rem;">Todos os medicamentos cadastrados</h2>
+        <div id="listaMedicamentos" class="meds-grid"></div>
+        <p id="listaVazia" class="no-meds" style="display:none;">
+            Nenhum medicamento cadastrado ainda.
+        </p>
+    </section>
+
+</main>
+
+<button class="accessibility-btn" id="btnAumentarFonte">🔍 A+</button>
+
+<script>
+    // Menu mobile
+    const menuToggle = document.getElementById('menuToggle');
+    const navMenu = document.getElementById('navMenu');
+    menuToggle.addEventListener('click', () => navMenu.classList.toggle('active'));
+    document.querySelectorAll('.nav-link').forEach(link => {
+        link.addEventListener('click', () => navMenu.classList.remove('active'));
+    });
+
+    // Aumentar fonte
+    let fontSize = 1.1;
+    document.getElementById('btnAumentarFonte').addEventListener('click', () => {
+        fontSize += 0.15;
+        document.body.style.fontSize = fontSize + 'rem';
+    });
+
+    // ---------- LÓGICA DE MEDICAMENTOS (localStorage) ----------
+    const STORAGE_KEY = 'medicamentosAlzheimer';
+    let medicamentos = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); // [web:39][web:44]
+
+    const medForm = document.getElementById('medForm');
+    const medId = document.getElementById('medId');
+    const nome = document.getElementById('nome');
+    const dose = document.getElementById('dose');
+    const horarios = document.getElementById('horarios');
+    const medico = document.getElementById('medico');
+    const observacoes = document.getElementById('observacoes');
+    const listaMedicamentos = document.getElementById('listaMedicamentos');
+    const listaHoje = document.getElementById('listaHoje');
+    const listaVazia = document.getElementById('listaVazia');
+    const hojeVazio = document.getElementById('hojeVazio');
+    const btnSalvar = document.getElementById('btnSalvar');
+
+    function salvarNoStorage() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(medicamentos));
+    }
+
+    function limparFormulario() {
+        medId.value = '';
+        nome.value = '';
+        dose.value = '';
+        horarios.value = '';
+        medico.value = '';
+        observacoes.value = '';
+        btnSalvar.textContent = '💾 Salvar medicamento';
+    }
+
+    function renderizarListas() {
+        listaMedicamentos.innerHTML = '';
+        listaHoje.innerHTML = '';
+
+        if (medicamentos.length === 0) {
+            listaVazia.style.display = 'block';
+            hojeVazio.style.display = 'block';
+            return;
+        } else {
+            listaVazia.style.display = 'none';
+        }
+
+        const agora = new Date();
+        const horaAtual = agora.toTimeString().slice(0,5); // HH:MM
+
+        let temHoje = false;
+
+        medicamentos.forEach(med => {
+            // Card geral
+            const card = document.createElement('div');
+            card.className = 'med-card';
+            card.innerHTML = `
+                <div class="med-name">${med.nome}</div>
+                <div class="med-dose">${med.dose || ''}</div>
+                <div class="med-time">Horários: ${med.horarios}</div>
+                ${med.medico ? `<div class="med-extra"><strong>Médico:</strong> ${med.medico}</div>` : ''}
+                ${med.observacoes ? `<div class="med-extra">${med.observacoes}</div>` : ''}
+                <div class="med-actions">
+                    <button class="btn-small btn-edit">Editar</button>
+                    <button class="btn-small btn-delete">Excluir</button>
+                </div>
+            `;
+            // eventos
+            card.querySelector('.btn-edit').addEventListener('click', () => {
+                medId.value = med.id;
+                nome.value = med.nome;
+                dose.value = med.dose || '';
+                horarios.value = med.horarios;
+                medico.value = med.medico || '';
+                observacoes.value = med.observacoes || '';
+                btnSalvar.textContent = '✏️ Atualizar medicamento';
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+            card.querySelector('.btn-delete').addEventListener('click', () => {
+                if (confirm('Deseja realmente excluir este medicamento?')) {
+                    medicamentos = medicamentos.filter(m => m.id !== med.id);
+                    salvarNoStorage();
+                    renderizarListas();
+                }
+            });
+
+            listaMedicamentos.appendChild(card);
+
+            // Card "de hoje" (qualquer horário >= hora atual)
+            const horariosArray = med.horarios.split(',').map(h => h.trim()).filter(Boolean);
+            const aindaHoje = horariosArray.some(h => h >= horaAtual);
+            if (aindaHoje) {
+                temHoje = true;
+                const cardHoje = card.cloneNode(true);
+                // Tirar descrição longa para ficar mais compacto, se quiser
+                listaHoje.appendChild(cardHoje);
+            }
+        });
+
+        hojeVazio.style.display = temHoje ? 'none' : 'block';
+    }
+
+    medForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!nome.value.trim() || !horarios.value.trim()) {
+            alert('Preencha pelo menos nome e horários.');
+            return;
+        }
+
+        const dados = {
+            id: medId.value ? Number(medId.value) : Date.now(),
+            nome: nome.value.trim(),
+            dose: dose.value.trim(),
+            horarios: horarios.value.trim(),
+            medico: medico.value.trim(),
+            observacoes: observacoes.value.trim()
+        };
+
+        if (medId.value) {
+            // atualizar
+            medicamentos = medicamentos.map(m => m.id === dados.id ? dados : m);
+        } else {
+            medicamentos.push(dados);
+        }
+
+        salvarNoStorage();
+        limparFormulario();
+        renderizarListas();
+    });
+
+    // inicialização
+    renderizarListas();
+</script>
+
+</body>
+</html>
